@@ -1,87 +1,105 @@
 # Julia project setup guide
 
-How to start a Julia project in VS Code, manage its packages, and run code with
-<kbd>Ctrl</kbd>+<kbd>Enter</kbd> / <kbd>Shift</kbd>+<kbd>Enter</kbd> in the
-project's environment.
+This guide tells you how to start a Julia project in VS Code and how to manage
+its packages. It also tells you how to run code in the project's environment
+with <kbd>Ctrl</kbd>+<kbd>Enter</kbd> or <kbd>Shift</kbd>+<kbd>Enter</kbd>.
 
-## Set up the computer
+## Prepare the computer
 
-Run the setup script once. On Linux (with Remote-SSH, run it on the remote
-machine, in a VS Code terminal):
+Run the setup script once.
+
+On Linux, use this command. If you use Remote-SSH, run it on the remote
+computer, in a VS Code terminal:
 
 ```bash
 ./setup.sh
 ```
 
-On Windows:
+On Windows, use this command:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File setup.ps1
 ```
 
-This installs Julia and the VS Code extension, and sets up sessions that work
-much like RStudio. To get only Julia and the extension, use
-`./setup.sh --minimal` or `setup.ps1 -Minimal`. You can run the script again at
-any time. It keeps your own `startup.jl` lines and VS Code settings.
+The script installs Julia and the VS Code extension. It also configures sessions
+that work much like RStudio. To install only Julia and the extension, use
+`./setup.sh --minimal` or `setup.ps1 -Minimal`.
 
-If the script says that the `julia` command does not start the right version,
-another Julia comes first in your `PATH`, or (on Windows) the Julia app alias is
-turned off. The message says what to change.
+You can run the script again at any time. It keeps your own `startup.jl` lines
+and VS Code settings.
 
-## Coming from RStudio
+The script can say that the `julia` command does not start the right version.
+This problem has two possible causes:
 
-Open a script and run it. You don't need a project first:
+- Another Julia comes first in your `PATH`.
+- On Windows, the Julia app alias is turned off.
 
-- **Scripts without a project** can use the shared library: TidierData (dplyr
-  and tidyr verbs), DataFrames, CSV, Arrow, Chain, Dates, DBInterface,
-  BenchmarkTools, and Revise. DBInterface also needs a package for your
-  database, such as SQLite or DuckDB.
-- **Projects** are found automatically. If Julia starts in a folder that has a
-  `Project.toml` (or below one), it uses that project. If packages of the
-  project are missing, the console asks whether to install them. Click the
-  console and press <kbd>Enter</kbd> for yes, or type `n`. Installing can run
-  code from those packages, so answer `n` for a project that you don't trust.
+The message tells you what to change.
+
+## If you come from RStudio
+
+Open a script and run it. You do not need a project first.
+
+A script without a project can use the shared library. The shared library has
+these packages: TidierData (dplyr and tidyr verbs), DataFrames, CSV, Arrow,
+Chain, Dates, DBInterface, BenchmarkTools, and Revise. DBInterface also needs a
+package for your database, such as SQLite or DuckDB.
+
+Julia finds projects automatically. If Julia starts in a folder that has a
+`Project.toml`, or in a folder below it, Julia uses that project.
+
+If packages of the project are missing, the REPL (the Julia console) asks if you
+want to install them. The installation can run code from those packages, so
+answer no for a project that you do not trust. To answer, click the REPL. Then
+press <kbd>Enter</kbd> for yes, or type `n` for no.
 
 | RStudio                         | Julia in VS Code                                                                                                         |
 | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| <kbd>Ctrl</kbd>+<kbd>Enter</kbd> | <kbd>Shift</kbd>+<kbd>Enter</kbd> (run and move on) or <kbd>Ctrl</kbd>+<kbd>Enter</kbd> (run and stay)                  |
+| <kbd>Ctrl</kbd>+<kbd>Enter</kbd> | <kbd>Shift</kbd>+<kbd>Enter</kbd> (run, then move the cursor) or <kbd>Ctrl</kbd>+<kbd>Enter</kbd> (run and stay)        |
 | Restart R                       | <kbd>Alt</kbd>+<kbd>J</kbd> <kbd>Alt</kbd>+<kbd>R</kbd>                                                                  |
 | Environment pane                | Workspace panel: <kbd>Alt</kbd>+<kbd>J</kbd> <kbd>Alt</kbd>+<kbd>W</kbd>                                                 |
 | Plots pane                      | Plot panel: <kbd>Alt</kbd>+<kbd>J</kbd> <kbd>Alt</kbd>+<kbd>P</kbd>                                                      |
 | Help pane                       | Documentation panel: <kbd>Alt</kbd>+<kbd>J</kbd> <kbd>Alt</kbd>+<kbd>D</kbd>                                             |
-| `install.packages("X")`         | `] add X` in the console. This adds to the project, if there is one                                                      |
+| `install.packages("X")`         | `] add X` in the REPL. If there is a project, this command adds the package to it                                        |
 | `renv::init()`                  | `] activate .`, then `add` (see below)                                                                                   |
-| `renv::restore()`               | Answer the question when Julia starts, or `] instantiate`                                                                |
+| `renv::restore()`               | Answer the question when Julia starts, or run `] instantiate`                                                            |
 
-To add a package to the shared library, run `] activate @main`, then
-`add SomePackage`, and restart Julia.
+To add a package to the shared library:
+
+1. Run `] activate @main`.
+2. Run `add SomePackage`.
+3. Restart Julia.
 
 > [!NOTE]
-> Right after VS Code opens, the Julia language server needs time to start. The
-> first time, this can take a few minutes. Until it is ready, these keys can run
+> After VS Code opens, the Julia language server needs time to start. The first
+> time, this can take a few minutes. Until the server is ready,
+> <kbd>Ctrl</kbd>+<kbd>Enter</kbd> and <kbd>Shift</kbd>+<kbd>Enter</kbd> can run
 > the first line of the file instead of the code at the cursor. Code that you
 > select always runs correctly.
 
-## Per project
+## Steps for each project
 
 ### 0. Open the folder, not a file
 
-Use **File → Open Folder…** and pick your project folder (for example
-`julia-project`). If you use Remote-SSH, open the folder on the remote machine.
+Use **File → Open Folder…** and select your project folder (for example
+`julia-project`). If you use Remote-SSH, open the folder on the remote computer.
 
-Beginners get this step wrong more often than any other. If you open only a
-single `.jl` file, the extension has no project folder. The script can then use
-the shared library, but not the packages of its project.
+Beginners get this step wrong more often than any other step. If you open only
+one `.jl` file, the extension has no project folder. The script can then use the
+shared library, but it cannot use the packages of its project.
 
 ### 1. Create the environment and add packages
 
-Start the REPL with <kbd>Alt</kbd>+<kbd>J</kbd> then <kbd>Alt</kbd>+<kbd>O</kbd>,
-or run **Julia: Start REPL** from the Command Palette.
+To start the REPL, press <kbd>Alt</kbd>+<kbd>J</kbd> and then
+<kbd>Alt</kbd>+<kbd>O</kbd>. You can also run **Julia: Start REPL** from the
+Command Palette.
 
-`activate .` uses the REPL's *current folder*. The REPL starts in the folder that
-is open in VS Code (the first one, if several are open). If no folder is open, it
-usually starts in your home folder. So first check where the REPL is, and move to
-the project folder if needed:
+The `activate .` command uses the *current folder* of the REPL. The REPL starts
+in the folder that is open in VS Code. If several folders are open, it starts in
+the first one. If no folder is open, it usually starts in your home folder.
+
+First, check the current folder of the REPL. If it is not the project folder,
+move to the project folder:
 
 ```julia-repl
 julia> pwd()
@@ -90,37 +108,37 @@ julia> pwd()
 julia> cd("/home/you/julia-project")
 ```
 
-Then press <kbd>]</kbd> to switch to package mode. The prompt changes to
-`pkg>`:
+Then press <kbd>]</kbd> to switch to package mode. The prompt changes to `pkg>`.
+
+Run `activate .` first, and make sure that it prints the project folder. For
+example, it prints ``Activating new project at `~/julia-project` ``. If it prints
+another folder, go back and correct the folder with `cd`. Then run `add`:
 
 ```julia-repl
 pkg> activate .
 pkg> add DataFrames CSV Plots
 ```
 
-Before you `add` anything, the `activate` line should print the project folder,
-for example ``Activating new project at `~/julia-project` ``. If it shows
-another folder, go back and fix it with `cd`.
+These commands create `Project.toml` and `Manifest.toml` in the project folder.
+After that, the extension uses this environment every time you open the folder.
+The status bar at the bottom shows `Julia env: julia-project`.
 
 > [!WARNING]
-> If you already ran this in the wrong folder, delete the `Project.toml` and
-> `Manifest.toml` that it made there (for example `~/Project.toml` and
-> `~/Manifest.toml`). Julia uses a stray `Project.toml` in your home folder in
-> every folder below it that has no `Project.toml` of its own.
-
-This creates `Project.toml` and `Manifest.toml` in the project folder. From then on,
-the extension uses this environment every time you open the folder. The status
-bar at the bottom shows `Julia env: julia-project`.
+> If you already ran these commands in the wrong folder, delete the
+> `Project.toml` and `Manifest.toml` that they made there (for example
+> `~/Project.toml` and `~/Manifest.toml`). If you leave a `Project.toml` in your
+> home folder, Julia uses it in every folder below that has no `Project.toml` of
+> its own.
 
 Packages from the shared library also work inside a project, even if the project
-doesn't list them. Add every package that your code uses to the project anyway.
-Otherwise the code fails for other people.
+does not list them. Add every package that your code uses to the project anyway.
+If you do not, the code fails for other people.
 
 #### Packages that are only on GitHub
 
-`add DataFrames` works because DataFrames is in Julia's General registry. A
-package that is only on GitHub is added by its URL instead (replace
-`someuser/SomePackage.jl` with the real repository):
+The command `add DataFrames` works because DataFrames is in Julia's General
+registry. If a package is only on GitHub, add it by its URL instead. Replace
+`someuser/SomePackage.jl` with the real repository:
 
 ```julia-repl
 pkg> add https://github.com/someuser/SomePackage.jl
@@ -128,96 +146,105 @@ pkg> add https://github.com/someuser/SomePackage.jl
 
 After that, `using SomePackage` works as usual. Some variants:
 
-| To add                                  | Command                                                     |
-| --------------------------------------- | ----------------------------------------------------------- |
-| A branch, tag, or commit                | `add https://github.com/someuser/SomePackage.jl#main`       |
-| A package in a subfolder of the repo    | `add https://github.com/someuser/Monorepo.jl:path/to/pkg`   |
-| A private repository (with an SSH key)  | `add git@github.com:someuser/SomePackage.jl.git`            |
+| To add                                     | Command                                                   |
+| ------------------------------------------ | --------------------------------------------------------- |
+| A branch, tag, or commit                   | `add https://github.com/someuser/SomePackage.jl#main`     |
+| A package in a subfolder of the repository | `add https://github.com/someuser/Monorepo.jl:path/to/pkg` |
+| A private repository (with an SSH key)     | `add git@github.com:someuser/SomePackage.jl.git`          |
 
-`Manifest.toml` records the URL and the exact commit, so `instantiate` on
-another computer installs the same code. `up` moves a URL package to the newest
-commit only if it tracks a branch. A package added at a tag or commit stays
-there.
+`Manifest.toml` records the URL and the exact commit, so `instantiate` installs
+the same code on another computer. The `up` command moves a URL package to the
+newest commit only if the package tracks a branch. If you add a package at a tag
+or commit, it stays there.
 
-For private repositories, Julia's built-in git often doesn't pick up your SSH
-keys or saved logins and asks for credentials. To make it use the system `git` command
-instead, run this before `add`:
+For private repositories, Julia's built-in git often does not use your SSH keys
+or saved logins, and it asks for credentials. To make Julia use the system `git`
+command instead, run this line before `add`:
 
 ```julia-repl
 julia> ENV["JULIA_PKG_USE_CLI_GIT"] = "true"
 ```
 
-Other package commands, all typed at the `pkg>` prompt:
+Type these other package commands at the `pkg>` prompt:
 
-| Task                                                             | Command         |
-| ---------------------------------------------------------------- | --------------- |
-| Remove a package                                                 | `rm Plots`      |
-| Update everything                                                | `up`            |
-| Update one package                                               | `up DataFrames` |
-| See what's installed                                             | `st`            |
-| Install everything in `Project.toml` (for example after cloning) | `instantiate`   |
+| Task                                                                               | Command         |
+| ---------------------------------------------------------------------------------- | --------------- |
+| Remove a package                                                                   | `rm Plots`      |
+| Update all packages                                                                | `up`            |
+| Update one package                                                                 | `up DataFrames` |
+| Show the installed packages                                                        | `st`            |
+| Install all packages in `Project.toml` (for example, after you clone a repository) | `instantiate`   |
 
 To go back to normal Julia, press <kbd>Backspace</kbd> on an empty `pkg>`
 prompt.
 
-There's also a shortcut. If you type `using SomePackage` in the REPL and the
-package isn't installed, Julia offers to install it into the active
+There is also a shortcut. If you type `using SomePackage` in the REPL and the
+package is not installed, Julia offers to install it into the active
 environment. Answer `y`.
 
 ### 2. Create your script
 
-Put the script wherever you like: at the top level, or in `src/script.jl`. The
-environment comes from the open folder, not from where the file is, so
-subfolders work the same way.
+Put the script where you like: at the top level, or in `src/script.jl`. The open
+folder sets the environment, and the location of the file does not change it.
+Thus, scripts in subfolders work the same way.
 
-`src/` has a special meaning if you ever turn the project into a package:
-`src/ProjectName.jl` is then the package's main file. For plain scripts, many
-people use a `scripts/` folder instead, but `src/` works fine.
+If you later turn the project into a package, `src/` gets a special meaning. The
+main file of the package is then `src/ProjectName.jl`. For plain scripts, many
+people use a `scripts/` folder instead, but `src/` also works.
 
 ### 3. Run code with the keyboard
 
-With the folder open and `Project.toml` in place:
+Make sure that the folder is open and that it has a `Project.toml`. Then use
+these keys:
 
 | Keys                                | What it runs                                                                                       |
 | ----------------------------------- | -------------------------------------------------------------------------------------------------- |
-| <kbd>Ctrl</kbd>+<kbd>Enter</kbd>    | The selection, or the code block at the cursor (a whole `function`, `for` loop, and so on)         |
-| <kbd>Shift</kbd>+<kbd>Enter</kbd>   | The same, then moves the cursor to the next block                                                  |
-| <kbd>Alt</kbd>+<kbd>Enter</kbd>     | The current cell. Cells are blocks separated by lines that start with `##`                         |
+| <kbd>Ctrl</kbd>+<kbd>Enter</kbd>    | The selection, or the code block at the cursor (for example, a whole `function` or `for` loop)     |
+| <kbd>Shift</kbd>+<kbd>Enter</kbd>   | The same code. Then it moves the cursor to the next block                                          |
+| <kbd>Alt</kbd>+<kbd>Enter</kbd>     | The current cell. Lines that start with `##` separate the cells                                    |
 
-If no REPL is running yet, these keys start one that already uses the project's
-environment. You don't need to activate anything by hand.
+If there is no REPL yet, these keys start one. The new REPL already uses the
+project's environment, so you do not need to activate anything by hand.
 
 If a project has no `Manifest.toml` yet, the status bar can show the default
-environment (for example `Julia env: v1.13`), and the editor can mark packages
-as missing, although the code runs. The console is right: it prints
-`Using the project ...` when it starts. To correct the status bar, click it,
-choose your project folder, and restart the REPL. VS Code remembers this choice
-for the folder.
+environment (for example `Julia env: v1.13`). The editor can also mark packages
+as missing, although the code runs. The REPL is right: it prints
+`Using the project ...` when it starts.
 
-## Running outside VS Code
+To correct the status bar:
 
-From a terminal inside the project folder:
+1. Click the environment in the status bar.
+2. Select your project folder.
+3. Restart the REPL.
+
+VS Code remembers this choice for the folder.
+
+## Run code outside VS Code
+
+In a terminal inside the project folder, run this command:
 
 ```bash
 julia src/script.jl
 ```
 
-Julia searches upward from the current folder for the nearest `Project.toml`. On
-a computer where the setup script didn't run (or ran with `--minimal`), use
+Julia searches upward from the current folder for the nearest `Project.toml`. If
+the setup script did not run on the computer, or ran with `--minimal`, use
 `julia --project=@. src/script.jl` instead.
 
 > [!NOTE]
-> The setup script makes this apply to `julia -e` too, without a message. For
-> example, `julia -e 'using Pkg; Pkg.add("Example")'` inside a project folder adds
+> Because of the setup script, `julia -e` also uses the nearest project, and it
+> does not print a message. For example, if you run
+> `julia -e 'using Pkg; Pkg.add("Example")'` inside a project folder, Julia adds
 > the package to that project. To use your default environment instead, add
 > `--startup-file=no`.
 
-## Sharing with others
+## Share the project with other people
 
-Commit both `Project.toml` and `Manifest.toml` to version control. Anyone else
-then only needs to:
+Commit both `Project.toml` and `Manifest.toml` to version control. Then other
+people only need to do these steps:
 
 1. Open the folder in VS Code.
-2. Start the REPL and install the packages: answer the question with
-   <kbd>Enter</kbd>, or run `] instantiate` if there is no question.
-3. Use <kbd>Ctrl</kbd>/<kbd>Shift</kbd>+<kbd>Enter</kbd> as usual.
+2. Start the REPL and install the packages. If the REPL asks a question, press
+   <kbd>Enter</kbd>. If there is no question, run `] instantiate`.
+3. Use <kbd>Ctrl</kbd>+<kbd>Enter</kbd> or <kbd>Shift</kbd>+<kbd>Enter</kbd> as
+   usual.
