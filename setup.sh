@@ -111,8 +111,16 @@ find_vscode_cli() {
 step "Installing the Julia VS Code extension"
 vscode_cli="$(find_vscode_cli)"
 if [ -n "$vscode_cli" ]; then
-  "$vscode_cli" --install-extension "$EXTENSION" --force \
-    || echo "The script could not install the extension. Install '$EXTENSION' from the Extensions view of VS Code."
+  if ! "$vscode_cli" --install-extension "$EXTENSION" --force; then
+    echo "The script could not install the extension. Install '$EXTENSION' from the Extensions view of VS Code."
+    # VS Code needs OpenSSL 3 to check the signatures of extensions. New Fedora
+    # versions can have only OpenSSL 4.
+    if command -v dnf >/dev/null 2>&1 && [ ! -e /usr/lib64/libssl.so.3 ]; then
+      echo "If the message above says 'Signature verification failed', OpenSSL 3 is missing."
+      echo "Run this command. Then run this script again:"
+      echo "    sudo dnf install openssl3-libs"
+    fi
+  fi
 else
   echo "The script did not find VS Code on this computer, so it skipped this step."
   echo "To install the extension, do one of these:"
